@@ -1,6 +1,48 @@
-# Talleres360 + Kafka — DSY1107 Desarrollo Cloud Native I · Evaluación Parcial 5 y 6
+# Talleres360 — DSY1107 Desarrollo Cloud Native I · Evaluación Final Transversal
 
 **Autor:** Heinrich Werner Gromsch Sanz (trabajo individual)
+
+Código fuente completo del proyecto del semestre: una solución distribuida de
+microservicios en AWS con **Amazon Cognito** (IDaaS, OAuth 2.0 / OIDC + PKCE),
+**API Gateway** (API Manager con validación de JWT y scopes), **5 microservicios
+Spring Boot** en ECS Fargate con **RDS PostgreSQL**, frontend **React** en Amplify,
+**clúster RabbitMQ de 2 nodos** y **Kafka con 3 Zookeeper + 3 brokers y Kafka UI**,
+todo declarado con Terraform y docker-compose.
+
+| Evaluación | Qué se incorporó | Repositorio de esa etapa |
+|---|---|---|
+| EP1 · EP2 | Cognito, API Gateway con JWT, Spring Boot en ECS, RDS, React en Amplify, Terraform | [DSY1107-Prueba1](https://github.com/hgromsch/DSY1107-Prueba1) |
+| EP3 · EP4 | Clúster RabbitMQ de 2 nodos, 3 colas + DLQ, exchanges direct y topic, `rabbit-admin-ms` | [DSY1107-Prueba2](https://github.com/hgromsch/DSY1107-Prueba2) |
+| EP5 · EP6 | Kafka 3 ZK + 3 brokers, Kafka UI, 2 tópicos 3 × 3, `analitica-ms`, `kafka-admin-ms` | [DSY1107-Prueba3](https://github.com/hgromsch/DSY1107-Prueba3) |
+| **EFT** | Todo integrado en este repositorio | este |
+
+## Mapa de la pauta del encargo (EFT)
+
+| Indicador | Dónde está |
+|---|---|
+| Backend completo, compila y responde a pruebas (11 %) | `backend/` — 5 microservicios; `mvn verify`: **75 pruebas en verde** |
+| Frontend completo, modular, sin errores (9 %) | `frontend/` — React 19 + Vite; `npm run build` sin errores |
+| Frontend con login del IDaaS y JWT en las llamadas (6 %) | `frontend/src/auth.js` (Authorization Code + PKCE), `frontend/src/api.js` (Bearer) |
+| Backend con filtros que validan el JWT (6 %) | `config/SecurityConfig.java` + `config/CognitoClientIdValidator.java` en cada ms; `@PreAuthorize` por endpoint |
+| Integración con base de datos cloud (6 %) | Entidades JPA (`model/`), `repository/*Repository.java`, datasource de RDS en `application.yml` |
+| docker-compose del clúster RabbitMQ (8 %) | [`rabbitmq/docker-compose.yml`](rabbitmq/docker-compose.yml) (2 nodos) |
+| Productores y consumidores RabbitMQ (12 %) | `mensajeria/productor` y `mensajeria/consumidor` de talleres-ms y notificaciones-ms |
+| DLQ y registro de mensajes no entregados (6 %) | DLX por cola en `RabbitMQConfig`, `ConsumidorConAck`, `ManejadorMensajesNoEntregados` |
+| Microservicio administrador de RabbitMQ (6 %) | [`backend/rabbit-admin-ms`](backend/rabbit-admin-ms) — colas, exchanges y bindings |
+| docker-compose de Kafka: 3 Zookeeper + 3 brokers (15 %) | [`kafka/docker-compose.yml`](kafka/docker-compose.yml) + `kafka/scripts/topicos.conf` |
+| Productores y consumidores Kafka (10 %) | `streaming/productor` y `streaming/consumidor` de talleres-ms, analitica-ms y notificaciones-ms |
+| Microservicio administrador de Kafka (5 %) | [`backend/kafka-admin-ms`](backend/kafka-admin-ms) — tópicos y configuraciones |
+| docker-compose de Kafka UI | [`kafka/docker-compose.kafka-ui.yml`](kafka/docker-compose.kafka-ui.yml) |
+
+Verificado el 16-12-2026 sobre este repositorio: los 5 microservicios compilan y
+pasan sus pruebas (talleres-ms 24, notificaciones-ms 14, rabbit-admin-ms 14,
+analitica-ms 14, kafka-admin-ms 9), el frontend compila y los tres docker-compose
+son válidos (`docker compose config`). El despliegue en AWS Academy se hizo en
+las EP4 y EP6; el informe del examen reúne las capturas.
+
+> El frontend es **React** (no Angular) por indicación del docente.
+
+## Detalle de la última etapa (EP5 · EP6)
 
 Sistema de **solicitud y aprobación de participación en talleres** (Pruebas 1 y 2)
 al que se le incorpora **streaming de eventos con Apache Kafka**, sin quitar
